@@ -1,4 +1,4 @@
-import { useField } from "formik";
+import { useField, useFormikContext } from "formik";
 import { useFormFieldName } from "./FormFieldContext";
 
 type FieldMeta = {
@@ -11,12 +11,14 @@ type FieldMeta = {
 export function useFormikControl<TValue = unknown>(_optionValue?: TValue) {
   const name = useFormFieldName();
   const [field, meta, helpers] = useField<TValue | boolean | string | number>(name);
+  const { submitCount } = useFormikContext();
+  const showError = Boolean(meta.error && (meta.touched || submitCount > 0));
 
   const fieldMeta: FieldMeta = {
-    error: meta.touched && meta.error ? meta.error : undefined,
+    error: showError ? meta.error : undefined,
     touched: meta.touched,
-    invalid: Boolean(meta.touched && meta.error),
+    invalid: showError,
   };
 
-  return { field, meta, helpers, fieldMeta, name };
+  return { field, meta, helpers, fieldMeta, name, submitCount };
 }

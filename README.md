@@ -104,6 +104,14 @@ Yup.number().moreThanSumOfFields(["kitchenSquare", "livingSquare"], "Общая 
 └── docker-compose.yml
 ```
 
+## Устранение неполадок
+
+**`Failed to export spans ... localhost:4317`** — Selenium Grid пытается отправить OpenTelemetry-трейсы в коллектор, которого нет в compose. В `docker-compose.yml` для `selenium-hub` и `chrome` задано `SE_ENABLE_TRACING=false`. После изменения пересоздайте контейнеры:
+
+```bash
+docker compose up -d --force-recreate selenium-hub chrome
+```
+
 ## Переменные окружения (backend / consumer)
 
 | Переменная | По умолчанию | Описание |

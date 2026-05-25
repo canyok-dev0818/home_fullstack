@@ -1,4 +1,11 @@
-import { Radio as ChakraRadio, FormControl, FormErrorMessage, FormLabel, Stack } from "@chakra-ui/react";
+import {
+  Radio as ChakraRadio,
+  RadioGroup as ChakraRadioGroup,
+  FormControl,
+  FormErrorMessage,
+  FormLabel,
+  Stack,
+} from "@chakra-ui/react";
 import { useFormikControl } from "../formik";
 
 type RadioProps = {
@@ -7,21 +14,11 @@ type RadioProps = {
 };
 
 /**
- * Radio option bound to Formik via parent `<FormField name="...">`.
- * No manual onChange/onBlur — only `value` and `label`.
+ * Radio option inside `<RadioGroup>`. Value/onChange are managed by the parent group.
  */
 export function Radio({ value, label }: RadioProps) {
-  const { field, helpers } = useFormikControl<string>(value);
-  const checked = field.value === value;
-
   return (
-    <ChakraRadio
-      value={value}
-      isChecked={checked}
-      onChange={() => helpers.setValue(value)}
-      onBlur={field.onBlur}
-      name={field.name}
-    >
+    <ChakraRadio value={value}>
       {label}
     </ChakraRadio>
   );
@@ -33,14 +30,21 @@ type RadioGroupProps = {
 };
 
 export function RadioGroup({ legend, children }: RadioGroupProps) {
-  const { fieldMeta } = useFormikControl();
+  const { field, helpers, fieldMeta } = useFormikControl<string>();
 
   return (
     <FormControl isInvalid={fieldMeta.invalid} as="fieldset">
       <FormLabel as="legend">{legend}</FormLabel>
-      <Stack direction="row" spacing={4}>
-        {children}
-      </Stack>
+      <ChakraRadioGroup
+        name={field.name}
+        value={field.value != null ? String(field.value) : ""}
+        onChange={(next) => helpers.setValue(next)}
+        onBlur={field.onBlur}
+      >
+        <Stack direction="row" spacing={4}>
+          {children}
+        </Stack>
+      </ChakraRadioGroup>
       {fieldMeta.error && <FormErrorMessage>{fieldMeta.error}</FormErrorMessage>}
     </FormControl>
   );

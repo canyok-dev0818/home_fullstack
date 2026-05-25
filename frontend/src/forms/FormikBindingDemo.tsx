@@ -1,6 +1,7 @@
-import { Box, Button, Code, Heading, Stack, Text } from "@chakra-ui/react";
+import { Box, Button, Code, Heading, Stack, Text, useToast } from "@chakra-ui/react";
 import { Form, Formik } from "formik";
 import * as Yup from "yup";
+import { FormValidationBanner } from "../components/FormValidationBanner";
 import { Checkbox } from "../components/Checkbox";
 import { Radio, RadioGroup } from "../components/Radio";
 import { FormField } from "../formik";
@@ -30,6 +31,8 @@ const demoInitial: DemoValues = {
  * Minimal example: Radio + Checkbox without manual onChange/onBlur handlers.
  */
 export function FormikBindingDemo() {
+  const toast = useToast();
+
   return (
     <Box>
       <Heading size="md" mb={2}>
@@ -42,7 +45,17 @@ export function FormikBindingDemo() {
       <Formik<DemoValues>
         initialValues={demoInitial}
         validationSchema={demoSchema}
-        onSubmit={(values) => alert(JSON.stringify(values, null, 2))}
+        onSubmit={(values) => {
+          toast({
+            title: "Демо отправлено",
+            description: JSON.stringify(values),
+            status: "success",
+            duration: 5000,
+            isClosable: true,
+            position: "top",
+          });
+          console.info("[FormikBindingDemo] submitted:", values);
+        }}
       >
         {({ values }) => (
           <Form>
@@ -65,6 +78,8 @@ export function FormikBindingDemo() {
               <Code fontSize="xs" whiteSpace="pre">
                 {JSON.stringify(values, null, 2)}
               </Code>
+
+              <FormValidationBanner />
 
               <Button type="submit" colorScheme="blue" alignSelf="flex-start">
                 Отправить демо

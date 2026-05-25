@@ -34,6 +34,9 @@ services:
 
   selenium-hub:
     image: selenium/hub:4.24.0
+    environment:
+      # Disable OTLP export — no Jaeger/collector in this stack (avoids localhost:4317 warnings)
+      SE_ENABLE_TRACING: "false"
     healthcheck:
       test: ["CMD", "curl", "-f", "http://localhost:4444/status"]
       interval: 10s
@@ -50,6 +53,7 @@ services:
       selenium-hub:
         condition: service_healthy
     environment:
+      SE_ENABLE_TRACING: "false"
       SE_EVENT_BUS_HOST: selenium-hub
       SE_EVENT_BUS_PUBLISH_PORT: "4442"
       SE_EVENT_BUS_SUBSCRIBE_PORT: "4443"

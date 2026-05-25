@@ -9,6 +9,7 @@ import {
   useToast,
 } from "@chakra-ui/react";
 import { Form, Formik } from "formik";
+import { FormValidationBanner } from "../components/FormValidationBanner";
 import { NumberInput } from "../components/NumberInput";
 import { TextInput } from "../components/TextInput";
 import { FormField } from "../formik";
@@ -42,11 +43,13 @@ export function ListingForm() {
         onSubmit={(values, { setSubmitting, resetForm }) => {
           toast({
             title: "Объявление сохранено",
-            description: JSON.stringify(values),
+            description: "Данные приняты (демо без отправки на сервер).",
             status: "success",
-            duration: 4000,
+            duration: 5000,
             isClosable: true,
+            position: "top",
           });
+          console.info("[ListingForm] submitted:", values);
           setSubmitting(false);
           resetForm();
         }}
@@ -86,6 +89,8 @@ export function ListingForm() {
               <Code fontSize="xs" whiteSpace="pre" p={2} borderRadius="md">
                 {JSON.stringify(values, null, 2)}
               </Code>
+
+              <FormValidationBanner />
 
               <Button
                 type="submit"
